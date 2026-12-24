@@ -1,4 +1,4 @@
-# Smart Traffic Monitoring AI
+# Pemantauan lalu lintas dengan AI
 
 Proyek mata kuliah Teknik Visualisasi Interaktif ini menggunakan data simulasi untuk mempelajari kemacetan. Saya membuat data dengan Python agar menyerupai catatan sensor lalu lintas atau CCTV. Data tersebut belum berasal dari kamera jalan secara langsung.
 
@@ -135,6 +135,8 @@ ai_model/model_summary.txt
 ```
 
 ### Hasil percobaan pada data simulasi
+
+Dalam [ringkasan pelatihan](ai_model/model_summary.txt), model regresi memperkirakan kepadatan lalu lintas (`traffic_density`). K-Means membagi pengamatan menjadi empat kelompok. Skor siluet mengukur pemisahan kelompok, sedangkan MAE dan RMSE mengukur kesalahan prediksi kepadatan.
 
 | Model | Hasil |
 |---|---|
