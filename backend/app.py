@@ -1,5 +1,6 @@
 from flask import Flask, jsonify
 import pandas as pd
+import math
 import os
 
 app = Flask(__name__)
@@ -29,7 +30,17 @@ def load_csv(file_path):
 
 
 def dataframe_to_json(df, limit=100):
-    return df.head(limit).to_dict(orient="records")
+    # CSVs can contain missing or non-finite readings. JSON has no NaN or
+    # Infinity values, so represent them as null without changing the dataset.
+    return [
+        {
+            key: None if pd.isna(value) or (
+                isinstance(value, float) and not math.isfinite(value)
+            ) else value
+            for key, value in row.items()
+        }
+        for row in df.head(limit).to_dict(orient="records")
+    ]
 
 
 # ==============================

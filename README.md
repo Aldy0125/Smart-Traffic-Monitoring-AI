@@ -174,6 +174,14 @@ http://127.0.0.1:5000
 | `/api/clustering` | Pengelompokan kendaraan |
 | `/api/visualization` | Ringkasan untuk grafik |
 
+Array `data` dalam respons API dibatasi hingga 100 catatan. Nilai sensor yang hilang atau tidak terbatas (`NaN`, `+Infinity`, dan `-Infinity`) disajikan sebagai `null` dalam JSON agar dapat dibaca parser JSON standar tanpa mengubah CSV sumber.
+
+Untuk menjalankan tes regresi API tanpa server atau layanan eksternal, dari direktori utama repositori jalankan:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 Contoh permintaan ringkasan dan responsnya
 
 ```text
