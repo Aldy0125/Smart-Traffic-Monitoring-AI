@@ -128,17 +128,30 @@ def get_summary():
     if df is None:
         return jsonify({"error": "final_traffic_data.csv not found"}), 404
 
-    total_vehicles = int(df["vehicle_count"].sum())
-    average_speed = round(float(df["average_speed"].mean()), 2)
-    average_congestion = round(float(df["predicted_congestion"].mean()), 2)
+    # Ignore invalid numeric readings in the aggregates rather than allowing
+    # them to produce Infinity, NaN or an exception in the summary.
+    numeric_columns = ["vehicle_count", "average_speed", "predicted_congestion"]
+    readings = df[numeric_columns].apply(pd.to_numeric, errors="coerce").replace(
+        [float("inf"), -float("inf")], float("nan")
+    )
+    total_vehicles = int(readings["vehicle_count"].sum())
 
+    def average_or_none(column):
+        value = float(readings[column].mean())
+        return round(value, 2) if math.isfinite(value) else None
+
+    average_speed = average_or_none("average_speed")
+    average_congestion = average_or_none("predicted_congestion")
     total_anomaly = int((df["anomaly_label"] == "Anomaly").sum())
 
-    most_congested_road = (
-        df.groupby("road_name")["predicted_congestion"]
+    road_congestion = (
+        readings["predicted_congestion"]
+        .groupby(df["road_name"])
         .mean()
-        .sort_values(ascending=False)
-        .idxmax()
+        .dropna()
+    )
+    most_congested_road = (
+        road_congestion.idxmax() if not road_congestion.empty else None
     )
 
     return jsonify({

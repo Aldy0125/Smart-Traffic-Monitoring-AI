@@ -176,6 +176,8 @@ http://127.0.0.1:5000
 
 Array `data` dalam respons API dibatasi hingga 100 catatan. Nilai sensor yang hilang atau tidak terbatas (`NaN`, `+Infinity`, dan `-Infinity`) disajikan sebagai `null` dalam JSON agar dapat dibaca parser JSON standar tanpa mengubah CSV sumber.
 
+Pada `/api/summary`, agregat numerik mengabaikan pembacaan yang tidak valid atau tidak terbatas. Jika tidak ada pengamatan yang valid, rata-rata dan nama jalan dengan kemacetan tertinggi bernilai `null`; jumlah kendaraan dan anomali pada dataset kosong bernilai 0.
+
 Untuk menjalankan tes regresi API tanpa server atau layanan eksternal, dari direktori utama repositori jalankan:
 
 ```bash

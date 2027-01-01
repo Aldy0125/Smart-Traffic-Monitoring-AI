@@ -75,3 +75,59 @@ class DatasetResponseTests(unittest.TestCase):
                 response = self.client.get(endpoint)
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(key, strict_json(response))
+
+    def test_summary_of_empty_dataset(self):
+        frame = pd.DataFrame(columns=[
+            "vehicle_count", "average_speed", "predicted_congestion",
+            "anomaly_label", "road_name",
+        ])
+        with patch("backend.app.load_csv", return_value=frame):
+            response = self.client.get("/api/summary")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(strict_json(response)["summary"], {
+            "total_vehicles": 0,
+            "average_speed": None,
+            "average_predicted_congestion": None,
+            "total_anomaly": 0,
+            "most_congested_road": None,
+        })
+
+    def test_summary_ignores_nonfinite_readings(self):
+        frame = pd.DataFrame({
+            "vehicle_count": [10, float("inf"), 20, float("nan")],
+            "average_speed": [30, float("-inf"), 40, float("nan")],
+            "predicted_congestion": [12, float("inf"), 24, float("nan")],
+            "anomaly_label": ["Normal", "Anomaly", "Normal", "Normal"],
+            "road_name": ["A", "C", "B", "D"],
+        })
+        original = frame.copy(deep=True)
+        with patch("backend.app.load_csv", return_value=frame):
+            response = self.client.get("/api/summary")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(strict_json(response)["summary"], {
+            "total_vehicles": 30,
+            "average_speed": 35.0,
+            "average_predicted_congestion": 18.0,
+            "total_anomaly": 1,
+            "most_congested_road": "B",
+        })
+        pd.testing.assert_frame_equal(frame, original)
+
+    def test_summary_without_valid_congestion_or_road(self):
+        frame = pd.DataFrame({
+            "vehicle_count": [4, 6],
+            "average_speed": [20, 40],
+            "predicted_congestion": [float("nan"), float("-inf")],
+            "anomaly_label": ["Normal", "Normal"],
+            "road_name": ["A", None],
+        })
+        with patch("backend.app.load_csv", return_value=frame):
+            response = self.client.get("/api/summary")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(strict_json(response)["summary"], {
+            "total_vehicles": 10,
+            "average_speed": 30.0,
+            "average_predicted_congestion": None,
+            "total_anomaly": 0,
+            "most_congested_road": None,
+        })
