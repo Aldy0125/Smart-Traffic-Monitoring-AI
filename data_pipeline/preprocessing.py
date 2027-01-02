@@ -32,9 +32,15 @@ def detect_rule_based_anomaly(row):
 
 
 def clean_numeric_column(df, column):
-    df[column] = pd.to_numeric(df[column], errors="coerce")
-    median_value = df[column].median()
-    df[column] = df[column].fillna(median_value)
+    values = pd.to_numeric(df[column], errors="coerce").replace(
+        [np.inf, -np.inf], np.nan
+    )
+    if not values.notna().any():
+        raise ValueError(f"Kolom {column} tidak memiliki nilai numerik yang valid")
+    median_value = values.median()
+    if not np.isfinite(median_value):
+        raise ValueError(f"Median kolom {column} tidak berhingga")
+    df[column] = values.fillna(median_value)
     return df
 
 
@@ -61,8 +67,8 @@ def preprocess_data():
     df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
     df["timestamp"] = df["timestamp"].ffill()
 
+    # vehicle_count is reconstructed from the cleaned per-type counts below.
     numeric_columns = [
-        "vehicle_count",
         "car_count",
         "motorcycle_count",
         "bus_count",
@@ -85,7 +91,6 @@ def preprocess_data():
     df["location_id"] = df["location_id"].fillna("UNKNOWN_LOC")
     df["road_name"] = df["road_name"].fillna("Unknown Road")
 
-    df = cap_outlier(df, "vehicle_count", lower_limit=0, upper_limit=300)
     df = cap_outlier(df, "average_speed", lower_limit=0, upper_limit=80)
     df = cap_outlier(df, "road_occupancy", lower_limit=0, upper_limit=100)
 

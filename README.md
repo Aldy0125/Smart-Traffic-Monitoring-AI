@@ -110,6 +110,8 @@ python preprocessing.py
 dataset/clean_data.csv
 ```
 
+Pembersihan mengganti nilai numerik kosong, tidak terbaca, atau tak berhingga dengan median nilai berhingga pada kolom yang sama. Jika sebuah kolom numerik yang dibutuhkan tidak memiliki nilai valid, proses berhenti sebelum menulis ulang CSV hasil. Jumlah kendaraan total dihitung dari empat jenis kendaraan yang telah dibersihkan, bukan dari kolom total mentah.
+
 ## Melatih model
 
 Masuk ke folder model dan jalankan pelatihan.
@@ -178,7 +180,7 @@ Array `data` dalam respons API dibatasi hingga 100 catatan. Nilai sensor yang hi
 
 Pada `/api/summary`, agregat numerik mengabaikan pembacaan yang tidak valid atau tidak terbatas. Jika tidak ada pengamatan yang valid, rata-rata dan nama jalan dengan kemacetan tertinggi bernilai `null`; jumlah kendaraan dan anomali pada dataset kosong bernilai 0.
 
-Untuk menjalankan tes regresi API tanpa server atau layanan eksternal, dari direktori utama repositori jalankan:
+Untuk menjalankan tes regresi API dan preprocessing tanpa server atau layanan eksternal, dari direktori utama repositori jalankan:
 
 ```bash
 python -m unittest discover -s tests -v
